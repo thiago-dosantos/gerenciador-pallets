@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gestão de Pallets | Dashboard</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <div class="container">
+      <!-- Header -->
+      <div class="header">
+        <h1>
+          <i class="fas fa-pallet" style="margin-right: 10px"></i> Gestão de
+          Pallets
+        </h1>
+        <div class="header-actions">
+          <button class="btn btn-success" id="generate-report">
+            <i class="fas fa-file-export"></i> Gerar Relatório
+          </button>
+        </div>
+      </div>
+
+      <div class="prototype-warning">
+        <i class="fas fa-exclamation-circle"></i>
+        <span>Esta tela é um protótipo - Todos os dados exibidos são fictícios para demonstração.<br>
+        Algumas opções são apenas para visualização e não funcionais.</span>
+      </div>
+
+      <!-- Filters -->
+      <div class="filters">
+        <div class="filter-row">
+          <div class="filter-group">
+            <label for="client-group">Grupo de Cliente</label>
+            <select id="client-group">
+              <option value="">Todos os Grupos</option>
+              <option value="group1">Grupo Alimentos</option>
+              <option value="group2">Grupo Bebidas</option>
+              <option value="group3">Grupo Químicos</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label for="client">Cliente</label>
+            <select id="client">
+              <option value="">Todos os Clientes</option>
+              <option value="client1">Supermercado ABC</option>
+              <option value="client2">Bebidas S.A.</option>
+              <option value="client3">Indústria Química XYZ</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label for="unit">Unidade</label>
+            <select id="unit">
+              <option value="">Todas as Unidades</option>
+              <option value="unit1">Centro de Distribuição Norte</option>
+              <option value="unit2">Armazém Sul</option>
+              <option value="unit3">Galpão Leste</option>
+            </select>
+          </div>
+        </div>
+        <div class="filter-row">
+          <div class="filter-group">
+            <label for="date-from">Data Inicial</label>
+            <input type="date" id="date-from" />
+          </div>
+          <div class="filter-group">
+            <label for="date-to">Data Final</label>
+            <input type="date" id="date-to" />
+          </div>
+          <div class="filter-group">
+            <label for="status">Status</label>
+            <select id="status">
+              <option value="">Todos</option>
+              <option value="active">Ativos</option>
+              <option value="damaged">Danificados</option>
+              <option value="maintenance">Em Manutenção</option>
+              <option value="recycled">Reciclados</option>
+            </select>
+          </div>
+        </div>
+        <div class="filter-actions">
+          <button class="btn btn-secondary" id="reset-filters">
+            <i class="fas fa-undo"></i> Limpar
+          </button>
+          <button class="btn btn-primary" id="apply-filters">
+            <i class="fas fa-filter"></i> Aplicar Filtros
+          </button>
+        </div>
+      </div>
+
+      <!-- Cards -->
+      <div class="dashboard-cards">
+        <div class="card stat-card blue">
+          <div class="card-header">
+            <div class="card-title">Total de Pallets</div>
+            <div class="card-icon">
+              <i class="fas fa-pallet"></i>
+            </div>
+          </div>
+          <div class="card-value" id="total-pallets">1,248</div>
+          <div class="card-description">+12% em relação ao mês anterior</div>
+        </div>
+
+        <div class="card stat-card green">
+          <div class="card-header">
+            <div class="card-title">Pallets Reciclados</div>
+            <div class="card-icon">
+              <i class="fas fa-recycle"></i>
+            </div>
+          </div>
+          <div class="card-value" id="recycled-pallets">124</div>
+          <div class="card-description">9.9% do total</div>
+        </div>
+
+        <div class="card stat-card orange">
+          <div class="card-header">
+            <div class="card-title">Pallets em Reparo</div>
+            <div class="card-icon">
+              <i class="fas fa-tools"></i>
+            </div>
+          </div>
+          <div class="card-value" id="repair-pallets">156</div>
+          <div class="card-description">12.5% do total</div>
+        </div>
+
+        <div class="card stat-card red">
+          <div class="card-header">
+            <div class="card-title">Pallets Danificados</div>
+            <div class="card-icon">
+              <i class="fas fa-exclamation-triangle"></i>
+            </div>
+          </div>
+          <div class="card-value" id="damaged-pallets">142</div>
+          <div class="card-description">11.4% do total</div>
+        </div>
+
+        <div class="card stat-card teal">
+          <div class="card-header">
+            <div class="card-title">Pallets Reformados</div>
+            <div class="card-icon">
+              <i class="fas fa-hammer"></i>
+            </div>
+          </div>
+          <div class="card-value" id="refurbished-pallets">85</div>
+          <div class="card-description">6.8% do total</div>
+        </div>
+      </div>
+
+      <!-- Charts Section -->
+      <div class="charts-section">
+        <div class="chart-container">
+          <div class="chart-header">
+            <div class="chart-title">Distribuição de Pallets por Cliente</div>
+            <div class="chart-actions">
+              <select id="chart-period">
+                <option value="30">Últimos 30 dias</option>
+                <option value="90">Últimos 90 dias</option>
+                <option value="365">Este ano</option>
+              </select>
+            </div>
+          </div>
+          <div class="chart">
+            <canvas id="clientChart"></canvas>
+          </div>
+        </div>
+
+        <div class="chart-container">
+          <div class="chart-header">
+            <div class="chart-title">Status dos Pallets</div>
+            <div class="chart-actions">
+              <select id="chart-view">
+                <option value="type">Por Tipo</option>
+                <option value="status">Por Status</option>
+                <option value="material">Por Material</option>
+              </select>
+            </div>
+          </div>
+          <div class="chart">
+            <canvas id="statusChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- ESG Section -->
+      <div class="esg-section">
+        <div class="chart-container">
+          <div class="chart-header">
+            <div class="chart-title">Impacto ESG - Árvores Preservadas</div>
+            <div class="chart-actions">
+              <select id="esg-period">
+                <option value="30">Últimos 30 dias</option>
+                <option value="90">Últimos 90 dias</option>
+                <option value="365">Este ano</option>
+              </select>
+            </div>
+          </div>
+          <div class="chart">
+            <canvas id="esgChart"></canvas>
+          </div>
+        </div>
+
+        <div class="chart-container">
+          <div class="chart-header">
+            <div class="chart-title">Redução de Emissões (CO₂)</div>
+            <div class="chart-actions">
+              <select id="co2-period">
+                <option value="30">Últimos 30 dias</option>
+                <option value="90">Últimos 90 dias</option>
+                <option value="365">Este ano</option>
+              </select>
+            </div>
+          </div>
+          <div class="chart">
+            <canvas id="co2Chart"></canvas>
+          </div>
+        </div>
+
+        <div class="chart-container">
+          <div class="chart-header">
+            <div class="chart-title">Oportunidades de Reutilização</div>
+            <div class="chart-actions">
+              <select id="reuse-period">
+                <option value="30">Últimos 30 dias</option>
+                <option value="90">Últimos 90 dias</option>
+                <option value="365">Este ano</option>
+              </select>
+            </div>
+          </div>
+          <div class="chart">
+            <canvas id="reuseChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Inventory Section -->
+      <div class="inventory-section">
+        <div class="chart-container">
+          <div class="chart-header">
+            <div class="chart-title">Estoque por Unidade</div>
+            <div class="chart-actions">
+              <select id="inventory-filter">
+                <option value="all">Todos os Tipos</option>
+                <option value="new">Novos</option>
+                <option value="recycled">Reciclados</option>
+                <option value="repaired">Reparados</option>
+              </select>
+            </div>
+          </div>
+          <div class="chart">
+            <canvas id="inventoryChart"></canvas>
+          </div>
+        </div>
+
+        <div class="chart-container">
+          <div class="chart-header">
+            <div class="chart-title">Movimentação de Estoque</div>
+            <div class="chart-actions">
+              <select id="movement-period">
+                <option value="7">Últimos 7 dias</option>
+                <option value="30">Últimos 30 dias</option>
+                <option value="90">Últimos 90 dias</option>
+              </select>
+            </div>
+          </div>
+          <div class="chart">
+            <canvas id="movementChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Report Section -->
+      <div class="report-section" id="report-section" style="display: none">
+        <div class="chart-header">
+          <div class="chart-title">Gerar Relatório</div>
+          <button class="btn btn-secondary" id="close-report">
+            <i class="fas fa-times"></i> Fechar
+          </button>
+        </div>
+
+        <div class="filter-row">
+          <div class="filter-group">
+            <label for="report-type">Tipo de Relatório</label>
+            <select id="report-type">
+              <option value="inventory">Estoque Atual</option>
+              <option value="movements">Movimentações</option>
+              <option value="recycling">Reciclagem</option>
+              <option value="esg">Impacto ESG</option>
+              <option value="custom">Personalizado</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label for="report-period">Período</label>
+            <select id="report-period">
+              <option value="7">Últimos 7 dias</option>
+              <option value="30">Últimos 30 dias</option>
+              <option value="90">Últimos 90 dias</option>
+              <option value="month">Este mês</option>
+              <option value="year">Este ano</option>
+              <option value="custom">Personalizado</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label for="report-format">Formato</label>
+            <select id="report-format">
+              <option value="pdf">PDF</option>
+              <option value="excel">Excel</option>
+              <option value="csv">CSV</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="filter-actions">
+          <button class="btn btn-secondary" id="cancel-report">
+            <i class="fas fa-times"></i> Cancelar
+          </button>
+          <button class="btn btn-primary" id="generate-report-btn">
+            <i class="fas fa-file-export"></i> Gerar Relatório
+          </button>
+        </div>
+      </div>
+
+      <!-- Timeline e Agenda -->
+      <div class="timeline-agenda">
+        <div class="agenda-container">
+          <div class="chart-header">
+            <div class="chart-title">Últimas Movimentações</div>
+            <div class="chart-actions">
+              <select id="movement-filter">
+                <option value="7">Últimos 7 dias</option>
+                <option value="30">Últimos 30 dias</option>
+                <option value="all">Todos</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="timeline">
+            <div class="timeline-item">
+              <div class="timeline-date">10:30 AM - Hoje</div>
+              <div class="timeline-content">
+                <div class="timeline-title">
+                  Entrada de Pallets - Supermercado ABC
+                </div>
+                <div class="timeline-description">
+                  50 pallets de madeira recebidos na CD Norte. Condição: 45
+                  bons, 5 danificados.
+                </div>
+              </div>
+            </div>
+
+            <div class="timeline-item">
+              <div class="timeline-date">Ontem</div>
+              <div class="timeline-content">
+                <div class="timeline-title">
+                  Saída de Pallets - Bebidas S.A.
+                </div>
+                <div class="timeline-description">
+                  30 pallets plásticos enviados para o cliente. Todos em boas
+                  condições.
+                </div>
+              </div>
+            </div>
+
+            <div class="timeline-item">
+              <div class="timeline-date">2 dias atrás</div>
+              <div class="timeline-content">
+                <div class="timeline-title">Manutenção Concluída</div>
+                <div class="timeline-description">
+                  12 pallets de madeira reparados e retornaram ao estoque ativo.
+                </div>
+              </div>
+            </div>
+
+            <div class="timeline-item">
+              <div class="timeline-date">3 dias atrás</div>
+              <div class="timeline-content">
+                <div class="timeline-title">Processo de Reciclagem</div>
+                <div class="timeline-description">
+                  8 pallets danificados sem possibilidade de reparo enviados
+                  para reciclagem.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="agenda-container">
+          <div class="chart-header">
+            <div class="chart-title">Agenda de Coletas</div>
+            <div class="chart-actions">
+              <select id="agenda-filter">
+                <option value="7">Próximos 7 dias</option>
+                <option value="30">Próximos 30 dias</option>
+                <option value="all">Todas</option>
+              </select>
+            </div>
+          </div>
+
+          <table class="agenda-table">
+            <thead>
+              <tr>
+                <th>Cliente</th>
+                <th>Ação</th>
+                <th>Data Prevista</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="agenda-body">
+              <tr>
+                <td>Supermercado ABC</td>
+                <td>Coleta de vale-pallets</td>
+                <td>18/06/2023</td>
+                <td>
+                  <span class="status-badge status-pending">Pendente</span>
+                </td>
+              </tr>
+              <tr>
+                <td>Bebidas S.A.</td>
+                <td>Entrega de pallets</td>
+                <td>20/06/2023</td>
+                <td>
+                  <span class="status-badge status-in-progress"
+                    >Em andamento</span
+                  >
+                </td>
+              </tr>
+              <tr>
+                <td>Indústria Química XYZ</td>
+                <td>Coleta para reciclagem</td>
+                <td>22/06/2023</td>
+                <td>
+                  <span class="status-badge status-pending">Pendente</span>
+                </td>
+              </tr>
+              <tr>
+                <td>Supermercado ABC</td>
+                <td>Verificação de estoque</td>
+                <td>17/06/2023</td>
+                <td>
+                  <span class="status-badge status-completed">Concluído</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="./script.js"></script>
+  </body>
+</html>
